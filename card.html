@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;background:#0b1026;color:#eef1fa;font:34px/1.4 system-ui,sans-serif;overflow:hidden;position:relative}
+.sunset{background:linear-gradient(#1a1440 0,#7a2f5c 45%,#f08a4b 74%,#10244a 74.2%,#0b1026 100%)}
+h1{font-size:76px;line-height:1.1;margin:0;position:absolute;left:70px;top:70px;max-width:760px}p{position:absolute;left:70px;margin:0;max-width:700px}
+svg{position:absolute;inset:0}
+</style><body><script>
+const night=location.hash!='#sunset';document.body.className=night?'':'sunset';
+let s='';if(night){ // Orion and Sirius as seen from the northern half, placed by their real offsets in the sky
+ const S={Sirius:[101.287,-16.716,9],Betelgeuse:[88.793,7.407,5],Rigel:[78.634,-8.202,5],Bellatrix:[81.283,6.35,3.6],Mintaka:[83.002,-.299,3.4],Alnilam:[84.053,-1.202,3.6],Alnitak:[85.19,-1.943,3.4],Saiph:[86.939,-9.67,3.4]};
+ for(const n in S){const [r,d,m]=S[n],x=840+(101.287-r)*14,y=470-(d+16.716)*14;s+=`<circle cx="${x}" cy="${y}" r="${m}" fill="#fff"/>`;if(n=='Sirius')s+=`<circle cx="${x}" cy="${y}" r="26" fill="#9fd0ff" opacity=".25"/><text x="${x+36}" y="${y+12}" fill="#9fd0ff" font-size="34">Sirius</text>`}
+}else s='<clipPath id="c"><rect width="1200" height="466"/></clipPath><circle cx="960" cy="466" r="92" fill="#ffd38a" clip-path="url(#c)"/>';
+document.body.innerHTML+=`<svg viewBox="0 0 1200 630">${s}</svg>`+(night?'<h1>The star at midnight</h1><p style="top:270px">Pick your place. See when the brightest star peaks near your New Year&#8217;s midnight, and which way to look.</p>':'<h1>Your last sunset of 2026</h1><p style="top:500px">Pick your place, and see when it is.</p>');
+</script>
