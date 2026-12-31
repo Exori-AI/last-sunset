@@ -19,7 +19,7 @@ P.forEach(([, , la, lo, o], i) => {
 ok(`${P.length} places: star.js and star.py agree (${wt.toFixed(2)} s, ${wa.toFixed(4)} degrees)`, wt < 1 && wa < 0.01, [wt, wa]);
 (async () => {
   const b = await chromium.launch();
-  for (const [tz, w, where, time, more] of [["America/New_York", 1000, "New York, United States", "00:00", /exactly at midnight.*south, 33.*brighter is up too, in the east, 41 degrees up: that is Jupiter/], ["Africa/Johannesburg", 390, "Johannesburg, South Africa", "00:13", /13 minutes after.*straight up/], ["Asia/Calcutta", 320, "Kolkata, India", "23:42", /18 minutes before.*south, 5\d/]]) {
+  for (const [tz, w, where, time, more] of [["America/New_York", 1000, "New York, United States", "00:00", /exactly at midnight.*south, 33 degrees up: about three fists.*Jupiter.*brighter, and it stands in the east, 41 degrees up/], ["Africa/Johannesburg", 390, "Johannesburg, South Africa", "00:13", /13 minutes after.*straight up/], ["Asia/Calcutta", 320, "Kolkata, India", "23:42", /18 minutes before.*south, 5\d/]]) {
     const c = await b.newContext({ timezoneId: tz, viewport: { width: w, height: 900 }, geolocation: { latitude: 40.758, longitude: -73.9855 }, permissions: ["geolocation"] }), p = await c.newPage(), err = [], T = s => p.textContent(s);
     p.on("pageerror", e => err.push(String(e))); p.on("request", r => { if (/^http/.test(r.url()) && !r.url().startsWith(url)) err.push("asks for " + r.url()); });
     await p.goto(url); if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}-${w}.png`, fullPage: true });
@@ -27,13 +27,22 @@ ok(`${P.length} places: star.js and star.py agree (${wt.toFixed(2)} s, ${wa.toFi
     ok(tz + ": no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const x = await p.evaluate(() => Object.fromEntries(["Sirius", "Rigel"].map(n => [n, +document.querySelector(`[data-n=${n}]`).getAttribute("cx")])));
     ok(tz + ": Rigel is on the west side", tz === "Africa/Johannesburg" ? x.Rigel < x.Sirius : x.Rigel > x.Sirius, x);
-    for (const [n, t, m] of [["Longyearbyen, Svalbard & Jan Mayen", "Not from here", /far north/], ["McMurdo, Antarctica", "02:00", /^(?!.*Jupiter).*sun is up/], ["madrid, spain", "01:19", /1 hour and 19 minutes after.*in the east, 26 degrees up: that is Jupiter/]]) { await p.fill("#place", n); ok(tz + ": " + n, (await T("#time")) === t && m.test(await T("#more")), [await T("#time"), await T("#more")]); }
+    for (const [n, t, m] of [["Longyearbyen, Svalbard & Jan Mayen", "Not from here", /far north/], ["McMurdo, Antarctica", "02:00", /^(?!.*Jupiter).*sun is up/], ["madrid, spain", "01:19", /1 hour and 19 minutes after.*hit that minute.*Jupiter.*in the east, 26 degrees up/]]) { await p.fill("#place", n); ok(tz + ": " + n, (await T("#time")) === t && m.test(await T("#more")), [await T("#time"), await T("#more")]); }
     const cut = await p.evaluate(() => { const i = document.getElementById("place"), f = document.querySelector("svg").getBoundingClientRect(), out = [];
       for (const o of document.querySelectorAll("datalist option")) { i.value = o.value; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true }));
         const d = document.querySelector("[data-n=Jupiter]"), t = [...document.querySelectorAll("#sky text")].find(e => e.textContent === "Jupiter"); if (!d) continue;
+        const cx = +d.getAttribute("cx"); if (t && !(cx > 0 && cx < 700)) { out.push(o.value); continue; } if (!t) continue;
         const c = d.getBoundingClientRect(), b = t.getBoundingClientRect(); if (c.left >= f.left && c.right <= f.right && (b.left < f.left || b.right > f.right)) out.push(o.value); }
       return [document.querySelectorAll("datalist option").length, out]; });
     ok(tz + ": Jupiter's name is not cut off at the sides", cut[0] > 400 && !cut[1].length, cut);
+    const belt = await p.evaluate(() => { const i = document.getElementById("place"), out = []; let n = 0;
+      for (const o of document.querySelectorAll("datalist option")) { i.value = o.value; i.dispatchEvent(new Event("input", { bubbles: true }));
+        const t = document.getElementById("belt").textContent; if (!t) continue; n++;
+        const c = k => { const e = document.querySelector(`[data-n=${k}]`); return [+e.getAttribute("cx"), +e.getAttribute("cy")]; }, [a, b, s] = ["Mintaka", "Alnitak", "Sirius"].map(c);
+        const u = [b[0] - a[0], b[1] - a[1]], v = [s[0] - b[0], s[1] - b[1]], off = Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI;
+        if (off > 25 || /to the left/.test(t) && v[0] > 0 || /to the right/.test(t) && v[0] < 0 || /line up/.test(t) && v[1] > 0 || /line down/.test(t) && v[1] < 0) out.push([o.value, off, t]); }
+      return [n, out]; });
+    ok(tz + ": Orion's belt points to Sirius the way the page says", belt[0] > 380 && !belt[1].length, belt);
     await p.click("#here"); await p.waitForFunction(() => document.getElementById("where").textContent === "Where you are");
     if (tz === "America/New_York") ok("Times Square by location", (await T("#time")) === "00:00", await T("#time"));
     ok(tz + ": no errors, nothing fetched", !err.length, err); await c.close();

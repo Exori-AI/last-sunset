@@ -97,7 +97,7 @@ Look out for Jupiter. On this New Year's night the planet is up as well in many 
 
 `check.py` compares the sums with the US Naval Observatory for 40 random places and dates. The largest difference was 33 seconds, and the Observatory gives whole minutes, so up to 30 of those are rounding. The Observatory also gives 19:01, 18:55 and 19:01 for the three places in the first table, and the same minute as `sunrise.py` for all four in the sunrise table. For the sunrise dates I checked eight mornings around the changes and in May: all eight agree to the minute.
 
-The page has its own copy of the sums, `sun.js`. `test/logic.js` compares it with `sunset.py` and `sunrise.py` for all 422 places on the page: the same to the second. `test/browser.js` uses the page the way a visitor would, in three time zones and three screen sizes, in Chromium only. `test/midnight.js` does both jobs for the star page. Not tried yet: Safari, Firefox, or a real phone.
+The page has its own copy of the sums, `sun.js`. `test/logic.js` compares it with `sunset.py` and `sunrise.py` for all 422 places on the page: the same to the second. `test/browser.js` uses the page the way a visitor would, in three time zones and three screen sizes, in Chromium only. `test/midnight.js` does both jobs for the star page. Two fresh AI agents then read the star page cold, for Madrid and Sydney, and both stumbled: they took the big time for the moment to go out, didn't know which end of Orion's belt points to Sirius, and one saw a stray "Jup" at the edge of the picture, which my own test had skipped. All three are mended. No person has told me yet that it worked outside. Not tried yet: Safari, Firefox, or a real phone.
 
 ## Run it
 
