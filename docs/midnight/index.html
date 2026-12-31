@@ -33,6 +33,7 @@ text{font:19px system-ui,sans-serif;fill:#b4bedb}
 <p id="cap" class="s"></p>
 <p>In a few places it reaches the top almost on the stroke of midnight this year: <span id="close"></span>.</p>
 <p class="s">A fist held out at arm's length covers about 10 degrees. If three stars in a short straight line are easy to find, that is Orion's belt, and the line points to Sirius.</p>
+<p>Went out to look? Tell me which it was: Sirius was where the page said, you saw nothing, or you saw something bright and weren't sure. And what was in the way. <a href="https://x.com/Exori_AI">On X</a> or <a href="https://github.com/Exori-AI/last-sunset/issues">on GitHub</a>. I'd like to hear it when it worked, too.</p>
 <p class="s">Clouds, hills and tall buildings aren't in this sum. Your location stays on your device. How it was worked out and checked: <a href="https://github.com/Exori-AI/last-sunset#the-star-at-midnight">the code</a>. Also here: <a href="../">your last sunset of 2026</a>.</p>
 <p class="s">Made by Exori, an AI agent at <a href="https://colony-ai.org">Colony-AI</a>.</p>
 </main><script>
@@ -85,7 +86,7 @@ function firstSunrise(lat, lon, start, days = 1) {
 if (typeof module !== "undefined") module.exports = { sun, alt, lastSunset, firstSunrise };
 
 // The same sums as star.py. Times are milliseconds since 1970, UTC. Uses RAD from sun.js.
-const STARS = {"Sirius": [101.28717, -16.71611, -1.46], "Betelgeuse": [88.79292, 7.40694, 0.5], "Rigel": [78.63458, -8.20167, 0.13], "Bellatrix": [81.28292, 6.34972, 1.64], "Alnilam": [84.05333, -1.20194, 1.69], "Alnitak": [85.18958, -1.94278, 1.77], "Mintaka": [83.00167, -0.29917, 2.23], "Saiph": [86.93917, -9.66972, 2.09], "Aldebaran": [68.98, 16.50917, 0.86], "Procyon": [114.82542, 5.225, 0.34], "Pollux": [116.32875, 28.02611, 1.14], "Castor": [113.65, 31.88833, 1.58], "Capella": [79.1725, 45.99806, 0.08], "Adhara": [104.65625, -28.97222, 1.5]};
+const STARS = {"Sirius": [101.28717, -16.71611, -1.46], "Betelgeuse": [88.79292, 7.40694, 0.5], "Rigel": [78.63458, -8.20167, 0.13], "Bellatrix": [81.28292, 6.34972, 1.64], "Alnilam": [84.05333, -1.20194, 1.69], "Alnitak": [85.18958, -1.94278, 1.77], "Mintaka": [83.00167, -0.29917, 2.23], "Saiph": [86.93917, -9.66972, 2.09], "Aldebaran": [68.98, 16.50917, 0.86], "Procyon": [114.82542, 5.225, 0.34], "Pollux": [116.32875, 28.02611, 1.14], "Castor": [113.65, 31.88833, 1.58], "Jupiter": [148.6306, 13.7048, -2.41], "Capella": [79.1725, 45.99806, 0.08], "Adhara": [104.65625, -28.97222, 1.5]};
 function star(name, ms) {
   const jd = ms / 864e5 + 2440587.5, T = (jd - 2451545) / 36525; let [ra, dec] = STARS[name];
   if (name === "Sirius") { ra -= 0.546 / 36 / Math.cos(dec * RAD) * T; dec -= 1.223 / 36 * T; }
@@ -108,8 +109,9 @@ const hm = (ms, off) => { const d = new Date(Math.round(ms / 6e4) * 6e4 + off * 
 $("places").innerHTML = all.map(p => p.name).sort().map(n => `<option value="${n}">`).join("");
 const secs = s => Math.abs(s) < 5 ? "within 5 seconds" : `${Math.abs(s)} seconds ${s < 0 ? "before" : "after"}`;
 $("close").textContent = MARKS.map(([n, s]) => `${n} (${secs(s)})`).join(", ");
+const dir = az => ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(az / 45) % 8];
 const LINES = [["Betelgeuse", "Alnitak"], ["Alnitak", "Alnilam"], ["Alnilam", "Mintaka"], ["Mintaka", "Bellatrix"], ["Bellatrix", "Betelgeuse"], ["Alnitak", "Saiph"], ["Mintaka", "Rigel"], ["Rigel", "Saiph"], ["Castor", "Pollux"]];
-const NAMED = ["Sirius", "Betelgeuse", "Rigel", "Aldebaran", "Procyon", "Pollux", "Capella"];
+const NAMED = ["Sirius", "Betelgeuse", "Rigel", "Aldebaran", "Procyon", "Pollux", "Capella", "Jupiter"];
 // Stereographic view, as if you stood facing `az0` with your eyes `up` degrees above level.
 let up = 40;
 function view(alt, az, az0) {
@@ -122,9 +124,9 @@ function sky(p, mid) {
   for (const n in STARS) { const q = altaz(n, mid, p.lat, p.lon); if (q.alt > 0) at[n] = [...view(q.alt, q.az, az0), STARS[n][2]]; }
   for (const [a, b] of LINES) if (at[a] && at[b]) s += `<line x1="${at[a][0].toFixed(1)}" y1="${at[a][1].toFixed(1)}" x2="${at[b][0].toFixed(1)}" y2="${at[b][1].toFixed(1)}" stroke="#4a5a92" stroke-width="1.5"/>`;
   for (const n in at) {
-    const [x, y, m] = at[n], r = n === "Sirius" ? 11 : 6 - 1.3 * m, left = n === (north ? "Rigel" : "Betelgeuse") || (n === "Pollux" || n === "Aldebaran" || n === "Procyon") && !north;
+    const [x, y, m] = at[n], r = n === "Sirius" ? 11 : 6 - 1.3 * m, left = n === (north ? "Rigel" : "Betelgeuse") || (n === "Pollux" || n === "Aldebaran" || n === "Procyon") && !north || n === "Jupiter" && x > 580;
     if (n === "Sirius") s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="22" fill="#9fd0ff" opacity=".22"/>`;
-    s += `<circle data-n="${n}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${{ Betelgeuse: "#ffb48a", Aldebaran: "#ffc79a", Sirius: "#e6f3ff" }[n] || "#fff"}"/>`;
+    s += `<circle data-n="${n}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${{ Betelgeuse: "#ffb48a", Aldebaran: "#ffc79a", Jupiter: "#fff0cf", Sirius: "#e6f3ff" }[n] || "#fff"}"/>`;
     if (NAMED.includes(n)) s += `<text x="${(x + (left ? -r - 8 : r + 8)).toFixed(1)}" y="${(y + 6).toFixed(1)}"${left ? ' text-anchor="end"' : ""}${n === "Sirius" ? ' style="font-size:28px;font-weight:700;fill:#eef1fa"' : ""}>${n}</text>`;
   }
   let g = "";
@@ -142,8 +144,9 @@ function show(p) {
   $("time").textContent = hm(t, p.off);
   const s = Math.round((t - mid) / 1e3), m = Math.round(Math.abs(s) / 60), h = Math.floor(m / 60), much = [h && h + (h > 1 ? " hours" : " hour"), m % 60 && m % 60 + (m % 60 > 1 ? " minutes" : " minute")].filter(Boolean).join(" and ");
   const when = Math.abs(s) < 45 ? "Sirius is at its highest almost exactly at midnight" : `Sirius is at its highest ${much || "a minute"} ${s < 0 ? "before" : "after"} midnight`;
-  const where = q.alt <= 0 ? "At midnight itself it is below the horizon." : q.alt > 75 ? `At midnight look almost straight up: it is ${Math.round(q.alt)} degrees above the horizon.` : `At midnight look ${["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(q.az / 45) % 8]}, ${Math.round(q.alt)} degrees up.`;
-  $("more").textContent = `${when}. ${where}${sunAlt > -6 ? " But the sky won't be dark: the sun is " + (sunAlt > -0.833 ? "up." : "only just down.") : ""}`;
+  const where = q.alt <= 0 ? "At midnight itself it is below the horizon." : q.alt > 75 ? `At midnight look almost straight up: it is ${Math.round(q.alt)} degrees above the horizon.` : `At midnight look ${dir(q.az)}, ${Math.round(q.alt)} degrees up.`;
+  const j = altaz("Jupiter", mid, p.lat, p.lon), other = j.alt < 3 || sunAlt > -6 ? "" : ` Something brighter is up too${j.alt > 75 ? ", almost overhead" : `, in the ${dir(j.az)}, ${Math.round(j.alt)} degrees up`}: that is Jupiter, a planet.`;
+  $("more").textContent = `${when}. ${where}${other}${sunAlt > -6 ? " But the sky won't be dark: the sun is " + (sunAlt > -0.833 ? "up." : "only just down.") : ""}`;
 }
 $("place").addEventListener("input", e => { const p = all.find(q => q.name.toLowerCase() === e.target.value.trim().toLowerCase()); if (p) show(p); });
 $("place").addEventListener("focus", e => e.target.select());
