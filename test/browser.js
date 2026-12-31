@@ -12,10 +12,12 @@ let bad = 0; const ok = (w, c, got) => { if (!c) bad++; console.log(c ? "ok  " :
     ok(tz + ": a time and a gap", /^\d\d:\d\d$/.test(await T("#time")) && /(in|ago)/.test(await T("#more")), await T("#more"));
     ok(tz + ": last is Alofi 19:01", /Alofi, Niue.*19:01/.test(await T("#last")), await T("#last"));
     ok(tz + ": first is Anadyr 14:12", /Anadyr, Russia.*14:12/.test(await T("#first")), await T("#first"));
+    ok(tz + ": first sun of 2027 is Pitt Island 05:49, Kiritimati 28 minutes later (05:49 v 16:32 UTC)", /Pitt Island.*05:49 there, 16:04 UTC on 31 December/.test(await T("#dawn1")) && (await T("#dawn2")) === "28 minutes", [await T("#dawn1"), await T("#dawn2")]);
+    ok(tz + ": a sunrise and the length of the night", /is at \d\d:\d\d, so the night between the years lasts \d+ hours/.test(await T("#dawn")), await T("#dawn"));
     ok(tz + ": no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await p.evaluate(() => document.documentElement.scrollWidth));
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}-${vp.width}.png`, fullPage: true });
     for (const [n, t, m] of [["Longyearbyen, Svalbard & Jan Mayen", "No sunset", /isn't coming up.*October/], ["McMurdo, Antarctica", "No sunset", /stays up.*October/], ["falealupo, samoa", "19:01", /Thursday 31 December/]]) {
-      await p.fill("#place", n); ok(tz + ": " + n, (await T("#time")) === t && m.test(await T("#more")), [await T("#time"), await T("#more")]);
+      await p.fill("#place", n); ok(tz + ": " + n, (await T("#time")) === t && m.test(await T("#more")) && !!(await T("#dawn")) === (t !== "No sunset"), [await T("#dawn"), await T("#time"), await T("#more")]);
     }
     await p.locator("#t").focus(); await p.keyboard.press("Home"); const all = await T("#cap");
     await p.keyboard.press("End"); const end = await T("#cap");

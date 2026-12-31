@@ -2,6 +2,7 @@
 import json
 from datetime import datetime
 from sunset import zones, EXTRA, UTC
+from sunrise import EAST
 
 iso = dict(l.rstrip("\n").split("\t")[:2] for l in open("/usr/share/zoneinfo/iso3166.tab") if l[0] != "#")
 cc = {l.split("\t")[2].strip(): l[:2] for l in open("/usr/share/zoneinfo/zone.tab") if l[0] != "#"}
@@ -11,7 +12,7 @@ for n, la, lo, tz in zones():
     if n == "Pacific/Niue": P.append(["Alofi, Niue", n, -19.055, -169.917, off(tz)]); continue
     parts = n.replace("_", " ").split("/")
     P.append([", ".join(dict.fromkeys(parts[:0:-1] + [iso[cc[n]]])), n, round(la, 3), round(lo, 3), off(tz)])
-P += [[n, "", la, lo, off(tz)] for n, la, lo, tz in EXTRA if "empty" not in n and "Niue" not in n]
+P += [[n, "", la, lo, off(tz)] for n, la, lo, tz in EXTRA + EAST[:1] if "empty" not in n and "Niue" not in n]
 assert len({p[0] for p in P}) == len(P), "two places with one name"
 known = {p[1] for p in P}
 links = [l.split()[1:3] for l in open("/usr/share/zoneinfo/tzdata.zi") if l.startswith("L ")]

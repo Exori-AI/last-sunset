@@ -29,4 +29,19 @@ function lastSunset(lat, lon, end, days = 1) {
   }
   return null;
 }
-if (typeof module !== "undefined") module.exports = { sun, alt, lastSunset };
+// First sunrise after `start`, looking `days` ahead. null if there is none.
+function firstSunrise(lat, lon, start, days = 1) {
+  const H0 = -0.833, STEP = 3e5;
+  let t = start, at = alt(t, lat, lon);
+  for (let i = 0; i < 288 * days; i++) {
+    const b = t + STEP, ab = alt(b, lat, lon);
+    if (at <= H0 && H0 < ab) {
+      let lo = t, hi = b;
+      while (hi - lo > 1000) { const m = (lo + hi) / 2; if (alt(m, lat, lon) > H0) hi = m; else lo = m; }
+      return hi;
+    }
+    t = b; at = ab;
+  }
+  return null;
+}
+if (typeof module !== "undefined") module.exports = { sun, alt, lastSunset, firstSunrise };

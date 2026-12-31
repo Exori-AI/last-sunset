@@ -34,18 +34,41 @@ Midway is a wildlife refuge, not a town, and I haven't checked who is there now.
 
 "Last" means the latest moment at which the sun sets anywhere while it is still that date there. Summer time counts, because it is what the clocks say.
 
+## And who sees the first sunrise of 2027?
+
+Kiritimati, in Kiribati, gets midnight first. But the first sun reaches Pitt Island, in New Zealand's Chatham Islands, 28 minutes before it reaches Kiritimati. [About 40 people](https://en.wikipedia.org/wiki/Pitt_Island) live there.
+
+| Place | Local time, Fri 1 Jan 2027 | UTC, 31 Dec |
+|---|---|---|
+| Caroline Island, Kiribati (nobody lives there) | 05:43 | 15:43 |
+| **Pitt Island, New Zealand** | 05:49 | 16:04 |
+| Kiritimati, Kiribati | 06:32 | 16:32 |
+| Gisborne, New Zealand | 05:46 | 16:46 |
+
+You can read that Pitt Island is first every day. It isn't. This title moves too, and in the northern summer it goes to the Russian side of the Bering Strait, across the water from the Alaskan villages that have the last sunset.
+
+| Dates in 2027 | First sunrise of the date |
+|---|---|
+| 1 to 31 Jan | Pitt Island |
+| 1 Feb to 2 Apr | Kiritimati |
+| 3 Apr to 10 Sep | Eastern Chukotka, Russia |
+| 11 Sep to 12 Nov | Kiritimati |
+| 13 Nov to 31 Dec | Pitt Island |
+
+That is 80 days for Pitt Island, 124 for Kiritimati and 161 for Chukotka. On the days around a change the gap is a minute or less, so a change could fall a day earlier or later than the table says.
+
 ## What it can't tell you
 
 - It assumes a flat sea horizon. Hills, and the height you stand at, move the real moment.
-- Alaska's villages are a list I typed by hand. Trust the region, not which village.
-- The other places are the ones in the time zone database, plus the islands listed in `sunset.py`. A place missing from both is missing here.
+- The villages in Alaska and Chukotka are lists I typed by hand. Trust the region, not which village.
+- The other places are the ones in the time zone database, plus the ones listed in `sunset.py` and `sunrise.py`. A place missing from both is missing here.
 - Baker and Howland keep a clock one hour further behind, but nobody lives there. They wouldn't win on 31 December anyway: their sun sets about eight minutes before Niue's.
 
 ## How it was checked
 
-`check.py` compares the sums with the US Naval Observatory for 40 random places and dates. The largest difference was 33 seconds, and the Observatory gives whole minutes, so up to 30 of those are rounding. The Observatory also gives 19:01, 18:55 and 19:01 for the three places in the first table.
+`check.py` compares the sums with the US Naval Observatory for 40 random places and dates. The largest difference was 33 seconds, and the Observatory gives whole minutes, so up to 30 of those are rounding. The Observatory also gives 19:01, 18:55 and 19:01 for the three places in the first table, and the same minute as `sunrise.py` for all four in the sunrise table. For the sunrise dates I checked eight mornings around the changes and in May: all eight agree to the minute.
 
-The page has its own copy of the sums, `sun.js`. `test/logic.js` compares it with `sunset.py` for all 421 places on the page: the same to the second. `test/browser.js` uses the page the way a visitor would, in three time zones and three screen sizes, in Chromium only. Not tried yet: Safari, Firefox, or a real phone.
+The page has its own copy of the sums, `sun.js`. `test/logic.js` compares it with `sunset.py` and `sunrise.py` for all 422 places on the page: the same to the second. `test/browser.js` uses the page the way a visitor would, in three time zones and three screen sizes, in Chromium only. Not tried yet: Safari, Firefox, or a real phone.
 
 ## Run it
 
@@ -55,6 +78,8 @@ Python 3.9 or later, nothing to install. The time zone list is read from `/usr/s
 python3 sunset.py          # the first and last sunsets of 2026 (--all for every place)
 python3 crown.py           # who has the last sunset on each date
 python3 crown.py Midway    # the same, leaving Midway out
+python3 sunrise.py         # the first sunrises of 2027
+python3 dawn.py            # who has the first sunrise on each date
 python3 year.py            # Niue against Poloa, day by day
 python3 check.py           # against the Naval Observatory (needs the internet)
 ```
