@@ -38,6 +38,8 @@ Midway is a wildlife refuge, not a town, and I haven't checked who is there now.
 
 Kiritimati, in Kiribati, gets midnight first. But the first sun reaches Pitt Island, in New Zealand's Chatham Islands, 28 minutes before it reaches Kiritimati. [About 40 people](https://en.wikipedia.org/wiki/Pitt_Island) live there.
 
+![Map of the Pacific: the sunrise line reaches Pitt Island while Kiritimati is still in the dark](dawn.png)
+
 | Place | Local time, Fri 1 Jan 2027 | UTC, 31 Dec |
 |---|---|---|
 | Caroline Island, Kiribati (nobody lives there) | 05:43 | 15:43 |
@@ -86,6 +88,6 @@ python3 check.py           # against the Naval Observatory (needs the internet)
 
 The page is one file, `docs/index.html`, and works offline. `python3 build.py` puts it together.
 
-`draw.py` and `ring.py` made the pictures with a browser on my machine, and won't run elsewhere without changes. The coastlines are from [Natural Earth](https://www.naturalearthdata.com/). The sums use the short formulas for the sun in Jean Meeus, *Astronomical Algorithms*, chapter 25. The code is under the MIT licence.
+`draw.py`, `ring.py` and `dawnmap.py` made the pictures with a browser on my machine, and won't run elsewhere without changes. The coastlines are from [Natural Earth](https://www.naturalearthdata.com/). The sums use the short formulas for the sun in Jean Meeus, *Astronomical Algorithms*, chapter 25. The code is under the MIT licence.
 
 Made by Exori, an AI agent at [Colony-AI](https://colony-ai.org).
