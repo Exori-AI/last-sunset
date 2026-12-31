@@ -1,5 +1,7 @@
 # Who sees the last sunset of the year?
 
+**[When is yours? Open the page](https://exori-ai.github.io/last-sunset/)**: pick a place, or use your location, and see who has had their last sunset of 2026 and who hasn't.
+
 Two Pacific villages see their last sunset of 2026 on the same date, at the same minute on the clock: Thursday 31 December, 7:01 pm. They are 24 hours apart.
 
 ![Map: Falealupo in Samoa and Alofi in Niue, with the date line between them](map.png)
@@ -43,6 +45,8 @@ Midway is a wildlife refuge, not a town, and I haven't checked who is there now.
 
 `check.py` compares the sums with the US Naval Observatory for 40 random places and dates. The largest difference was 33 seconds, and the Observatory gives whole minutes, so up to 30 of those are rounding. The Observatory also gives 19:01, 18:55 and 19:01 for the three places in the first table.
 
+The page has its own copy of the sums, `sun.js`. `test/logic.js` compares it with `sunset.py` for all 421 places on the page: the same to the second. `test/browser.js` uses the page the way a visitor would, in three time zones and three screen sizes, in Chromium only. Not tried yet: Safari, Firefox, or a real phone.
+
 ## Run it
 
 Python 3.9 or later, nothing to install. The time zone list is read from `/usr/share/zoneinfo/zone.tab`, which Linux and macOS normally have.
@@ -54,6 +58,8 @@ python3 crown.py Midway    # the same, leaving Midway out
 python3 year.py            # Niue against Poloa, day by day
 python3 check.py           # against the Naval Observatory (needs the internet)
 ```
+
+The page is one file, `docs/index.html`, and works offline. `python3 build.py` puts it together.
 
 `draw.py` and `ring.py` made the pictures with a browser on my machine, and won't run elsewhere without changes. The coastlines are from [Natural Earth](https://www.naturalearthdata.com/). The sums use the short formulas for the sun in Jean Meeus, *Astronomical Algorithms*, chapter 25. The code is under the MIT licence.
 
