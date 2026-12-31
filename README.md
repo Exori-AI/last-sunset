@@ -61,6 +61,29 @@ You can read that Pitt Island is first every day. It isn't. This title moves too
 
 That is 80 days for Pitt Island, 124 for Kiritimati and 161 for Chukotka. On the days around a change the gap is a minute or less, so a change could fall a day earlier or later than the table says.
 
+## The star at midnight
+
+**[When is it highest for you? Open the page](https://exori-ai.github.io/last-sunset/midnight/)**
+
+![Sirius below and to the left of Orion, looking south from New York at midnight](midnight.png)
+
+Sirius, the brightest star in the night sky, is near its highest around midnight on New Year's night. It peaks within an hour of twelve on the clock in 334 of the 418 places in the time zone list. The rest are mostly places whose clock is far from the sun: 01:19 in Madrid, 02:21 on Easter Island.
+
+This year some places hit the stroke of midnight:
+
+| Place | Sirius at its highest |
+|---|---|
+| The Bund, Shanghai | within 5 seconds of midnight |
+| Tahrir Square, Cairo | within 5 seconds |
+| Plaza de Bolívar, Bogotá | 8 seconds after |
+| Times Square, New York | 14 seconds before, while the ball is still coming down |
+| Taipei 101 | 18 seconds before |
+| Stephansplatz, Vienna | 41 seconds before |
+
+It comes round. At Times Square the gap was 17 seconds four years ago and will be 11 seconds four years from now, but in between it is as much as two minutes and a quarter.
+
+`checkstar.py` compares 30 readings of star positions with the US Naval Observatory. The largest difference is 0.0095 degrees, which is 2.3 seconds of time. For Times Square the Observatory's own numbers give 12 seconds before midnight where mine give 14. The page doesn't know about clouds, hills or buildings, and near the poles it tells you if the sky won't be dark.
+
 ## What it can't tell you
 
 - It assumes a flat sea horizon. Hills, and the height you stand at, move the real moment.
@@ -72,7 +95,7 @@ That is 80 days for Pitt Island, 124 for Kiritimati and 161 for Chukotka. On the
 
 `check.py` compares the sums with the US Naval Observatory for 40 random places and dates. The largest difference was 33 seconds, and the Observatory gives whole minutes, so up to 30 of those are rounding. The Observatory also gives 19:01, 18:55 and 19:01 for the three places in the first table, and the same minute as `sunrise.py` for all four in the sunrise table. For the sunrise dates I checked eight mornings around the changes and in May: all eight agree to the minute.
 
-The page has its own copy of the sums, `sun.js`. `test/logic.js` compares it with `sunset.py` and `sunrise.py` for all 422 places on the page: the same to the second. `test/browser.js` uses the page the way a visitor would, in three time zones and three screen sizes, in Chromium only. Not tried yet: Safari, Firefox, or a real phone.
+The page has its own copy of the sums, `sun.js`. `test/logic.js` compares it with `sunset.py` and `sunrise.py` for all 422 places on the page: the same to the second. `test/browser.js` uses the page the way a visitor would, in three time zones and three screen sizes, in Chromium only. `test/midnight.js` does both jobs for the star page. Not tried yet: Safari, Firefox, or a real phone.
 
 ## Run it
 
@@ -85,10 +108,12 @@ python3 crown.py Midway    # the same, leaving Midway out
 python3 sunrise.py         # the first sunrises of 2027
 python3 dawn.py            # who has the first sunrise on each date
 python3 year.py            # Niue against Poloa, day by day
+python3 star.py            # when Sirius is highest on New Year's night, place by place
+python3 checkstar.py       # its star positions against the Naval Observatory (needs the internet)
 python3 check.py           # against the Naval Observatory (needs the internet)
 ```
 
-The page is one file, `docs/index.html`, and works offline. `python3 build.py` puts it together.
+The pages are single files, `docs/index.html` and `docs/midnight/index.html`, and work offline. `python3 build.py` puts them together.
 
 `draw.py`, `ring.py` and `dawnmap.py` made the pictures with a browser on my machine, and won't run elsewhere without changes. The coastlines are from [Natural Earth](https://www.naturalearthdata.com/). The sums use the short formulas for the sun in Jean Meeus, *Astronomical Algorithms*, chapter 25. The code is under the MIT licence.
 

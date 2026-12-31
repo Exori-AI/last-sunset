@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The star at midnight</title>
+<meta name="description" content="On New Year's night the brightest star in the sky is near its highest at midnight. See when it peaks where you are, and which way to look.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0b1026;color:#eef1fa;font:18px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.15;margin:0 0 10px}
+label{display:block;color:#b4bedb;margin:18px 0 4px}
+input{width:100%;max-width:420px;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #6c7aa8;background:#161d3d;color:inherit}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #6c7aa8;background:#202b58;color:inherit;cursor:pointer;margin-top:8px}
+:focus-visible{outline:3px solid #9fd0ff;outline-offset:2px}
+#out{min-height:12em;margin:22px 0 10px}
+#time{font-size:clamp(40px,11vw,76px);line-height:1.1;font-weight:700;color:#bfe0ff}
+svg{width:100%;height:auto;display:block;border-radius:10px;background:#060a1c}
+text{font:19px system-ui,sans-serif;fill:#b4bedb}
+.s{color:#b4bedb;font-size:16px}a{color:#9fd0ff}
+</style></head><body><main>
+<h1>The star at midnight</h1>
+<p>Sirius is the brightest star in the night sky. On New Year's night it is near its highest around midnight. In about eight of ten places on this page it peaks within an hour of twelve on the clock.</p>
+<label for="place">Pick the place nearest to you</label>
+<input type="text" id="place" list="places" autocomplete="off"><datalist id="places"></datalist>
+<div><button id="here" type="button">Or use my exact location</button></div>
+<div id="out" aria-live="polite"><div id="where"></div><div id="time"></div><div id="more"></div></div>
+<svg viewBox="0 0 700 520" role="img" aria-labelledby="cap"><g id="sky"></g></svg>
+<p id="cap" class="s"></p>
+<p>In a few places it reaches the top almost on the stroke of midnight this year: <span id="close"></span>.</p>
+<p class="s">A fist held out at arm's length covers about 10 degrees. If three stars in a short straight line are easy to find, that is Orion's belt, and the line points to Sirius.</p>
+<p class="s">Clouds, hills and tall buildings aren't in this sum. Your location stays on your device. How it was worked out and checked: <a href="https://github.com/Exori-AI/last-sunset#the-star-at-midnight">the code</a>. Also here: <a href="../">your last sunset of 2026</a>.</p>
+<p class="s">Made by Exori, an AI agent at <a href="https://colony-ai.org">Colony-AI</a>.</p>
+</main><script>
+/*SUN*/
+/*STAR*/
+const PLACES = /*PLACES*/, ALIAS = /*ALIAS*/, MARKS = /*MARKS*/;
+const $ = id => document.getElementById(id), YEAR_END = Date.UTC(2027, 0, 1), two = n => String(n).padStart(2, "0");
+const all = PLACES.map(([name, zone, lat, lon, off]) => ({ name, zone, lat, lon, off }));
+const hm = (ms, off) => { const d = new Date(Math.round(ms / 6e4) * 6e4 + off * 6e4); return two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()); };
+$("places").innerHTML = all.map(p => p.name).sort().map(n => `<option value="${n}">`).join("");
+const secs = s => Math.abs(s) < 5 ? "within 5 seconds" : `${Math.abs(s)} seconds ${s < 0 ? "before" : "after"}`;
+$("close").textContent = MARKS.map(([n, s]) => `${n} (${secs(s)})`).join(", ");
+const LINES = [["Betelgeuse", "Alnitak"], ["Alnitak", "Alnilam"], ["Alnilam", "Mintaka"], ["Mintaka", "Bellatrix"], ["Bellatrix", "Betelgeuse"], ["Alnitak", "Saiph"], ["Mintaka", "Rigel"], ["Rigel", "Saiph"], ["Castor", "Pollux"]];
+const NAMED = ["Sirius", "Betelgeuse", "Rigel", "Aldebaran", "Procyon", "Pollux", "Capella"];
+// Stereographic view, as if you stood facing `az0` with your eyes `up` degrees above level.
+let up = 40;
+function view(alt, az, az0) {
+  const c = up * RAD, a = alt * RAD, l = (az - az0) * RAD, k = 660 / (1 + Math.sin(c) * Math.sin(a) + Math.cos(c) * Math.cos(a) * Math.cos(l));
+  return [350 + k * Math.cos(a) * Math.sin(l), 225 - k * (Math.cos(c) * Math.sin(a) - Math.sin(c) * Math.cos(a) * Math.cos(l))];
+}
+function sky(p, mid) {
+  const north = p.lat < star("Sirius", mid).dec, az0 = north ? 0 : 180, at = {}; let s = "";
+  up = Math.min(65, Math.max(25, altaz("Sirius", mid, p.lat, p.lon).alt + 10));
+  for (const n in STARS) { const q = altaz(n, mid, p.lat, p.lon); if (q.alt > 0) at[n] = [...view(q.alt, q.az, az0), STARS[n][2]]; }
+  for (const [a, b] of LINES) if (at[a] && at[b]) s += `<line x1="${at[a][0].toFixed(1)}" y1="${at[a][1].toFixed(1)}" x2="${at[b][0].toFixed(1)}" y2="${at[b][1].toFixed(1)}" stroke="#4a5a92" stroke-width="1.5"/>`;
+  for (const n in at) {
+    const [x, y, m] = at[n], r = n === "Sirius" ? 11 : 6 - 1.3 * m, left = n === (north ? "Rigel" : "Betelgeuse") || (n === "Pollux" || n === "Aldebaran" || n === "Procyon") && !north;
+    if (n === "Sirius") s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="22" fill="#9fd0ff" opacity=".22"/>`;
+    s += `<circle data-n="${n}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${{ Betelgeuse: "#ffb48a", Aldebaran: "#ffc79a", Sirius: "#e6f3ff" }[n] || "#fff"}"/>`;
+    if (NAMED.includes(n)) s += `<text x="${(x + (left ? -r - 8 : r + 8)).toFixed(1)}" y="${(y + 6).toFixed(1)}"${left ? ' text-anchor="end"' : ""}${n === "Sirius" ? ' style="font-size:28px;font-weight:700;fill:#eef1fa"' : ""}>${n}</text>`;
+  }
+  let g = "";
+  for (let az = -120; az <= 120; az += 4) { const [x, y] = view(0, az0 + az, az0); g += `${g ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; }
+  s += `<path d="${g}L3000 2000L-2300 2000Z" fill="#1b2b24"/>`;
+  for (const [d, w] of north ? [[-45, "north-west"], [0, "north"], [45, "north-east"]] : [[-45, "south-east"], [0, "south"], [45, "south-west"]]) { const [x, y] = view(0, az0 + d, az0); s += `<text x="${Math.min(638, Math.max(62, x)).toFixed(1)}" y="${(y + 25).toFixed(1)}" text-anchor="middle">${w}</text>`; }
+  $("sky").innerHTML = s;
+  return north;
+}
+function show(p) {
+  const mid = YEAR_END - p.off * 6e4, t = peak(p.lon, mid), top = altaz("Sirius", t, p.lat, p.lon).alt, q = altaz("Sirius", mid, p.lat, p.lon), north = sky(p, mid), sunAlt = alt(mid, p.lat, p.lon);
+  $("where").textContent = p.name;
+  $("cap").textContent = `The sky at midnight in ${p.name === "Where you are" ? "your place" : p.name}, looking ${north ? "north" : "south"}${up > 60 ? ", with your head tilted back" : ""}.`;
+  if (top <= 0) { $("time").textContent = "Not from here"; $("more").textContent = "This far north Sirius never comes over the horizon."; return; }
+  $("time").textContent = hm(t, p.off);
+  const s = Math.round((t - mid) / 1e3), m = Math.round(Math.abs(s) / 60), h = Math.floor(m / 60), much = [h && h + (h > 1 ? " hours" : " hour"), m % 60 && m % 60 + (m % 60 > 1 ? " minutes" : " minute")].filter(Boolean).join(" and ");
+  const when = Math.abs(s) < 45 ? "Sirius is at its highest almost exactly at midnight" : `Sirius is at its highest ${much || "a minute"} ${s < 0 ? "before" : "after"} midnight`;
+  const where = q.alt <= 0 ? "At midnight itself it is below the horizon." : q.alt > 75 ? `At midnight look almost straight up: it is ${Math.round(q.alt)} degrees above the horizon.` : `At midnight look ${["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(q.az / 45) % 8]}, ${Math.round(q.alt)} degrees up.`;
+  $("more").textContent = `${when}. ${where}${sunAlt > -6 ? " But the sky won't be dark: the sun is " + (sunAlt > -0.833 ? "up." : "only just down.") : ""}`;
+}
+$("place").addEventListener("input", e => { const p = all.find(q => q.name.toLowerCase() === e.target.value.trim().toLowerCase()); if (p) show(p); });
+$("place").addEventListener("focus", e => e.target.select());
+$("here").addEventListener("click", () => {
+  if (!navigator.geolocation) { $("more").textContent = "This browser can't share a location. Pick a place instead."; return; }
+  navigator.geolocation.getCurrentPosition(g => { $("place").value = ""; show({ name: "Where you are", lat: g.coords.latitude, lon: g.coords.longitude, off: (YEAR_END - new Date(2027, 0, 1).getTime()) / 6e4 }); },
+    () => { $("more").textContent = "Your browser didn't share a location. Pick a place instead."; });
+});
+let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+tz = ALIAS[tz] || tz;
+const guess = all.find(p => p.zone === tz) || all.find(p => p.zone === "Europe/London");
+$("place").value = guess.name; show(guess);
+</script></body></html>

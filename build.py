@@ -1,5 +1,5 @@
-"""docs/index.html from page.src.html, sun.js, the time zone list and Natural Earth's land outlines (land.json)."""
-import json
+"""docs/index.html and docs/midnight/index.html from page.src.html, midnight.src.html, star.js, sun.js, the time zone list and Natural Earth's land outlines (land.json)."""
+import json, os
 from datetime import datetime
 from sunset import zones, EXTRA, UTC
 from sunrise import EAST
@@ -31,3 +31,14 @@ for k, v in {"/*SUN*/": open("sun.js").read(), "/*PLACES*/": json.dumps(P, ensur
     s = s.replace(k, v)
 open("docs/index.html", "w").write(s)
 print(len(P), "places,", len(alias), "other names,", len(s), "bytes")
+
+from star import STARS, MARKS, peak, ZoneInfo
+J = {n: [round(r * 15, 5), round(d, 5), m] for n, (r, d, m) in STARS.items()}
+marks = sorted(([n, round(peak(lo, ZoneInfo(z))[0] * 60)] for n, (la, lo, z) in MARKS.items()), key=lambda q: abs(q[1]))
+s = open("midnight.src.html").read()
+for k, v in {"/*SUN*/": open("sun.js").read(), "/*STAR*/": open("star.js").read().replace("/*STARS*/", json.dumps(J)), "/*PLACES*/": json.dumps(P, ensure_ascii=False), "/*ALIAS*/": json.dumps(alias), "/*MARKS*/": json.dumps(marks)}.items():
+    assert s.count(k) == 1, k
+    s = s.replace(k, v)
+os.makedirs("docs/midnight", exist_ok=True)
+open("docs/midnight/index.html", "w").write(s)
+print("midnight page:", len(s), "bytes")
