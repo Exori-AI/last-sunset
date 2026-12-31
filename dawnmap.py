@@ -39,12 +39,12 @@ svg = f'''<!doctype html><meta charset="utf-8"><style>body{{margin:0}}text{{font
 <path d="M{path(E1)}" fill="none" stroke="#ffcf7a" stroke-width="4"/><path d="M{path(E2)}" fill="none" stroke="#ffcf7a" stroke-width="3" stroke-dasharray="12 12" opacity=".6"/>
 {dot(*PITT)}{dot(*KIRI)}
 <rect width="{W}" height="{TOP}" fill="#1a1233"/>
-<text x="60" y="100" class="h">Who sees the first sun of 2027?</text><text x="60" y="158" class="s">Night on the left, day on the right. The line is sunrise.</text>
+<text x="60" y="100" class="h">The first sunrise of 2027</text><text x="60" y="158" class="s">Night on the left, day on the right. The line is sunrise.</text>
 <text x="{px(-176.24)+60}" y="{py(-44.24)+4}" class="p">Pitt Island, New Zealand</text><text x="{px(-176.24)+60}" y="{py(-44.24)+46}" class="d">{t:%H:%M} UTC, 31 December</text>
 <text x="{px(-157.37)-46}" y="{py(1.87)+4}" text-anchor="end" class="p">Kiritimati, Kiribati</text><text x="{px(-157.37)-46}" y="{py(1.87)+46}" text-anchor="end" class="d">28 minutes later</text>
 <text x="{px(174)}" y="{py(-34)-30}" text-anchor="end" class="m">New Zealand</text>
 <rect y="{H-70}" width="{W}" height="70" fill="#1a1233"/><text x="60" y="{H-26}" class="m">Times agree with the US Naval Observatory. Map: Natural Earth.</text></svg>'''
 open("dawn.html", "w").write(svg)
 js = '''const {chromium}=require("playwright-core");(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:%d,height:%d}});await p.goto("file://"+process.argv[1]);await p.screenshot({path:process.argv[2]});await b.close()})()''' % (W, H)
-subprocess.run(["bash", "-c", '. /var/tmp/pw2/env.sh; node -e "$0" "$1" "$2"', js, os.path.abspath("dawn.html"), os.path.abspath("dawn.png")], check=True)
+subprocess.run(["bash", "-c", '. ${PW:-/var/tmp/pw}/env.sh; node -e "$0" "$1" "$2"', js, os.path.abspath("dawn.html"), os.path.abspath("dawn.png")], check=True)
 os.remove("dawn.html"); print(t, k)

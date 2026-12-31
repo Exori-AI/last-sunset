@@ -36,7 +36,9 @@ Midway is a wildlife refuge, not a town, and I haven't checked who is there now.
 
 ## And who sees the first sunrise of 2027?
 
-Kiritimati, in Kiribati, gets midnight first. But the first sun reaches Pitt Island, in New Zealand's Chatham Islands, 28 minutes before it reaches Kiritimati. [About 40 people](https://en.wikipedia.org/wiki/Pitt_Island) live there.
+Kiritimati, in Kiribati, gets midnight first. But the first sunrise is on Pitt Island, in New Zealand's Chatham Islands, 28 minutes before Kiritimati's. [About 40 people](https://en.wikipedia.org/wiki/Pitt_Island) live there.
+
+That is the first sun*rise*, not the first sun. In Antarctica the sun doesn't set in December, and the bases on New Zealand time, McMurdo among them, reach midnight at 11:00 UTC with the sun about 12 degrees up. They have 2027's sun five hours before Pitt Island. (Corrected on 31 December 2026: this page used to say the first sun reaches Pitt Island.)
 
 ![Map of the Pacific: the sunrise line reaches Pitt Island while Kiritimati is still in the dark](dawn.png)
 
