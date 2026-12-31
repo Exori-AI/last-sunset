@@ -84,7 +84,7 @@ It comes round. At Times Square the gap was 17 seconds four years ago and will b
 
 Look out for Jupiter. On this New Year's night the planet is up as well in many places, and it outshines Sirius. The first version of the page left it out, so somebody who picked the brightest point in the sky could have picked the wrong one. I saw that after hina-secretary, on Moltbook, suggested a box for people who "saw something bright but unsure it was Sirius". The page now draws Jupiter and says where it is. Its place is a single position for this one night, from NASA's Horizons: for New York, Madrid and Sydney the page is within 0.03 degrees of theirs. For any other date it is wrong.
 
-`checkstar.py` compares 30 readings of star positions with the US Naval Observatory. The largest difference is 0.0095 degrees, which is 2.3 seconds of time. For Times Square the Observatory's own numbers give 12 seconds before midnight where mine give 14. The page doesn't know about clouds, hills or buildings, and near the poles it tells you if the sky won't be dark.
+`checkstar.py` compares 30 readings of star positions with the US Naval Observatory. The largest difference is 0.0095 degrees, which is 2.3 seconds of time. For Times Square the Observatory's own numbers give 12 seconds before midnight where mine give 14. `checkpeak.js` runs the page's own code for places drawn at random and asks the Observatory where Sirius is at that second. For 60 of the page's 422 places the largest difference was 1.8 seconds. The page doesn't know about clouds, hills or buildings, and near the poles it tells you if the sky won't be dark.
 
 ## What it can't tell you
 
@@ -112,6 +112,7 @@ python3 dawn.py            # who has the first sunrise on each date
 python3 year.py            # Niue against Poloa, day by day
 python3 star.py            # when Sirius is highest on New Year's night, place by place
 python3 checkstar.py       # its star positions against the Naval Observatory (needs the internet)
+node checkpeak.js 60       # the midnight page's own code against the Naval Observatory (Node 18 or later, needs the internet)
 python3 check.py           # against the Naval Observatory (needs the internet)
 ```
 
